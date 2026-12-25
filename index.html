@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Images</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; font-family: sans-serif; }
+  img { max-width: 100%; height: 220px; object-fit: contain; }
+</style>
+</head>
+<body>
+<script>
+// Filled in automatically on https://USERNAME.github.io/REPO/
+// If you use a custom domain, type your username and repo name here instead.
+const OWNER = location.hostname.split(".")[0];
+const REPO = location.pathname.split("/")[1] && !location.pathname.split("/")[1].endsWith(".html")
+  ? location.pathname.split("/")[1]
+  : location.hostname;
+
+async function show() {
+  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/HEAD?recursive=1`);
+  if (!res.ok) throw new Error(`Could not read the repo (error ${res.status}).`);
+  const data = await res.json();
+
+  const files = data.tree
+    .filter(f => f.type === "blob" && f.path.toLowerCase().endsWith(".webp"))
+    .map(f => f.path)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  if (!files.length) document.body.append("No .webp images found yet.");
+
+  for (const path of files) {
+    const url = path.split("/").map(encodeURIComponent).join("/");
+    const link = document.createElement("a");
+    const img = document.createElement("img");
+    link.href = img.src = url;
+    img.alt = path;
+    img.loading = "lazy";
+    link.append(img);
+    document.body.append(link);
+  }
+}
+
+show().catch(err => document.body.append(err.message));
+</script>
+</body>
+</html>
